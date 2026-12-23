@@ -17,23 +17,26 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   const [theme, setTheme] = useState<Theme>("dark");
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-    const savedTheme = localStorage.getItem("theme") as Theme | null;
-    if (savedTheme === "light" || savedTheme === "dark") {
-      setTheme(savedTheme);
-      applyThemeClass(savedTheme);
-    } else {
-      applyThemeClass("dark");
-    }
-  }, []);
-
   const applyThemeClass = (newTheme: Theme) => {
+    if (typeof document === "undefined") return;
     const root = document.documentElement;
     root.classList.remove("dark", "light");
     root.classList.add(newTheme);
     root.setAttribute("data-theme", newTheme);
   };
+
+  useEffect(() => {
+    requestAnimationFrame(() => {
+      setMounted(true);
+      const savedTheme = localStorage.getItem("theme") as Theme | null;
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setTheme(savedTheme);
+        applyThemeClass(savedTheme);
+      } else {
+        applyThemeClass("dark");
+      }
+    });
+  }, []);
 
   const toggleTheme = () => {
     const nextTheme: Theme = theme === "dark" ? "light" : "dark";

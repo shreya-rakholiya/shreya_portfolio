@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+.tmp-lovable-ref/
+.tmp-lovable-ref/**
 
 # debug
 npm-debug.log*

@@ -1,0 +1,18 @@
+{
+  "ready": true,
+  "diag": {
+    "p": "0.8500",
+    "hasCanvas": true,
+    "canvasSize": {
+      "w": 1440,
+      "h": 900
+    },
+    "sceneReady": "true",
+    "webgl": true
+  },
+  "errors": [],
+  "warnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "logs": []
+}
