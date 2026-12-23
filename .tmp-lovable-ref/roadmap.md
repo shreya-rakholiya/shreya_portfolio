@@ -1,0 +1,4 @@
+- [x] Replace abstract knot with a cloudy, character-centered scene and reaching statue artwork.
+- [x] Verify animation and desktop/mobile framing.- [x] Rework opening to match reference more closely: seated laptop character on open palm, pastel sky, top headline, sky toggle, pinned scroll story, light theme.
+- [x] Smoother character with glasses + beard, four movements, desk scroll scene, darker statue hands, restyled lower sections.
+- [x] Synchronize the visible name text with the character's push and verify forward/backward scrolling.
