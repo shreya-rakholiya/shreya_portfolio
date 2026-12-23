@@ -6,7 +6,7 @@ import { VRMLoaderPlugin, VRMUtils, type VRM } from "@pixiv/three-vrm";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { loadMixamoAnimation } from "../../lib/loadMixamoAnimation";
+import { loadMixamoAnimation, preloadMixamoFBX } from "../../lib/loadMixamoAnimation";
 import {
   storyBeat,
   storyProgressFromElement,
@@ -18,6 +18,8 @@ import { Desk, Laptop, type Palette } from "./DeskSet";
 export type SkyMode = "day" | "dusk" | "night";
 
 const VRM_URL = "/models/shreya.vrm";
+const PALM_TEX_URL = "/images/scene/statue-palm.png";
+const RIGHT_TEX_URL = "/images/scene/statue-right.png";
 
 type AnimationConfig = {
   url: string;
@@ -71,10 +73,25 @@ function span(p: number, a: number, b: number) {
   return ease((p - a) / (b - a));
 }
 
+const registerVRMPlugin = (loader: GLTFLoader) => {
+  loader.register((parser) => new VRMLoaderPlugin(parser));
+};
+
+let assetsPreloaded = false;
+export function preloadStoryAssets() {
+  if (typeof window === "undefined" || assetsPreloaded) return;
+  assetsPreloaded = true;
+  useLoader.preload(GLTFLoader, VRM_URL, registerVRMPlugin);
+  useTexture.preload(PALM_TEX_URL);
+  useTexture.preload(RIGHT_TEX_URL);
+  void preloadMixamoFBX(ANIMATIONS.perch.url).catch(() => {});
+}
+
+// Kick off all critical first-frame assets in parallel before Suspense blocks.
+preloadStoryAssets();
+
 function useVRM(url: string) {
-  const gltf = useLoader(GLTFLoader, url, (loader) => {
-    loader.register((parser) => new VRMLoaderPlugin(parser));
-  });
+  const gltf = useLoader(GLTFLoader, url, registerVRMPlugin);
 
   return useMemo(() => {
     const vrm = gltf.userData.vrm as VRM;
@@ -115,10 +132,7 @@ export function StoryWorld({
   onReady,
 }: StoryProps) {
   const vrm = useVRM(VRM_URL);
-  const textures = useTexture([
-    "/images/scene/statue-palm.png",
-    "/images/scene/statue-right.png",
-  ]);
+  const textures = useTexture([PALM_TEX_URL, RIGHT_TEX_URL]);
 
   const { viewport, size } = useThree();
   const mobile = size.width < 768;
@@ -227,34 +241,30 @@ export function StoryWorld({
     };
 
     (async () => {
-      // 1. Initial priority: perch & wave
-      const initial = await Promise.all([
-        loadSingleClip("perch"),
+      // 1. Start loading remaining beats in parallel without blocking the first frame.
+      const remainingPromise = Promise.all([
         loadSingleClip("wave"),
-      ]);
-
-      if (cancelled) return;
-
-      initial.forEach((res) => {
-        if (res) actionsRef.current.set(res.beat, res.action);
-      });
-
-      const perchAction = actionsRef.current.get("perch");
-      if (perchAction) {
-        currentBeat.current = "perch";
-        perchAction.reset().setEffectiveWeight(1).play();
-        mixer.update(0);
-        vrm.update(0);
-        setInitialReady(true);
-      }
-
-      // 2. Downstream clips: point, walk, desk
-      const remaining = await Promise.all([
         loadSingleClip("point"),
         loadSingleClip("walk"),
         loadSingleClip("desk"),
       ]);
 
+      // 2. Show the scene as soon as the initial perch clip settles (even if it fails,
+      //    never leave .portfolio-scene trapped at opacity: 0 forever).
+      const perchRes = await loadSingleClip("perch");
+      if (cancelled) return;
+
+      if (perchRes) {
+        actionsRef.current.set(perchRes.beat, perchRes.action);
+        currentBeat.current = "perch";
+        perchRes.action.reset().setEffectiveWeight(1).play();
+        mixer.update(0);
+        vrm.update(0);
+      }
+      setInitialReady(true);
+
+      // 3. Register background clips as they finish (desk reuses cached Typing.fbx).
+      const remaining = await remainingPromise;
       if (cancelled) return;
 
       remaining.forEach((res) => {

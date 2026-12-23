@@ -10,6 +10,25 @@ export type MixamoLoadOptions = {
   hipsPositionYOnly?: boolean;
 };
 
+const fbxCache = new Map<string, Promise<THREE.Group>>();
+
+/**
+ * Fetch and parse a Mixamo FBX once per URL so multiple beats sharing the
+ * same file (e.g. perch and desk both using Typing.fbx) never double-download.
+ */
+export function preloadMixamoFBX(url: string): Promise<THREE.Group> {
+  const existing = fbxCache.get(url);
+  if (existing) return existing;
+
+  const loader = new FBXLoader();
+  const promise = loader.loadAsync(url).catch((err) => {
+    fbxCache.delete(url);
+    throw err;
+  });
+  fbxCache.set(url, promise);
+  return promise;
+}
+
 /**
  * Load a Mixamo FBX animation and retarget it to a VRM humanoid.
  * Based on the official pixiv/three-vrm Mixamo example.
@@ -20,8 +39,7 @@ export async function loadMixamoAnimation(
   clipName = "vrmAnimation",
   options: MixamoLoadOptions = {},
 ): Promise<THREE.AnimationClip | null> {
-  const loader = new FBXLoader();
-  const asset = await loader.loadAsync(url);
+  const asset = await preloadMixamoFBX(url);
   asset.updateMatrixWorld(true);
 
   const clip =

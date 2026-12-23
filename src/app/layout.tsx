@@ -30,6 +30,9 @@ export default function RootLayout({
         <link rel="icon" href="/shreya.jpeg?v=2" type="image/jpeg" sizes="any" />
         <link rel="shortcut icon" href="/shreya.jpeg?v=2" type="image/jpeg" />
         <link rel="apple-touch-icon" href="/shreya.jpeg?v=2" />
+        <link rel="preload" as="fetch" href="/models/shreya.vrm" crossOrigin="anonymous" />
+        <link rel="preload" as="image" href="/images/scene/statue-palm.png" crossOrigin="anonymous" />
+        <link rel="preload" as="image" href="/images/scene/statue-right.png" crossOrigin="anonymous" />
       </head>
       <body
         suppressHydrationWarning
