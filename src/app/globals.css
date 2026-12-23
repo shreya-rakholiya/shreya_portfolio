@@ -2,8 +2,20 @@
 
 @layer base {
   :root {
+    --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --background: #09090b;
     --foreground: #f8fafc;
+    --scene-silver: #f1f0f4;
+    --scene-fill: #c9c4e6;
+    --scene-laptop: #f4f3f0;
+    --scene-screen: #d9dbe3;
+    --scene-wood: #e6d3b3;
+    --scene-metal: #1d1e22;
+    --scene-glow: #22d3ee;
+    --scene-seat: #2a2b30;
+    --sky-ink: #000000;
+    --sky-paper: #09090b;
+    --sky-menu-hover: rgba(15, 23, 42, 0.08);
   }
 
   html.light {
@@ -224,3 +236,558 @@ html.light .text-emerald-400 {
   background: #3f3f46;
 }
 
+/* Pinned cinematic 3D story hero */
+.story {
+  --p: 0;
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  height: 480svh;
+  color: var(--sky-ink);
+}
+
+.story-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+
+/* Scene fades in only after 3D is ready */
+.portfolio-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portfolio-scene[data-scene-ready="true"] {
+  opacity: 1;
+}
+
+.story-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, #c9d7ef 0%, #e8eef8 55%, #09090b 100%);
+}
+
+.sky-backdrop {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  filter: saturate(0.72) brightness(1.04);
+  transform:
+    scale(calc(1.08 + var(--p) * 0.1))
+    translate(calc(var(--mx) * -0.8%), calc(var(--my) * -0.5%));
+  transition: filter 0.8s ease;
+  will-change: transform;
+}
+
+.sky-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(to bottom, transparent 55%, var(--sky-paper));
+  opacity: clamp(0, calc((var(--p) - 0.85) * 7), 1);
+  transition: background 0.8s ease;
+}
+
+.story[data-mode="dusk"] .sky-backdrop {
+  filter: saturate(1.05) brightness(1);
+}
+
+.story[data-mode="night"] .sky-backdrop {
+  filter: saturate(0.6) brightness(0.42) hue-rotate(18deg);
+}
+
+.story[data-mode="night"] {
+  --sky-ink: #f1f5f9;
+}
+
+.story-headline {
+  position: absolute;
+  z-index: 3;
+  top: 88px;
+  left: 50%;
+  width: min(92vw, 860px);
+  text-align: center;
+  font-size: clamp(34px, 5.2vw, 60px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: #000000 !important;
+  opacity: clamp(0, calc(1 - var(--p) * 5), 1);
+  transform: translate(-50%, calc(var(--p) * -160px));
+  clip-path: inset(0 0 100% 0);
+}
+
+/* Entrance animations trigger when .story-revealed is added to <section> (scene ready) */
+.story.story-revealed .story-headline {
+  clip-path: inset(0 0 0% 0);
+  transition: clip-path 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.story-intro {
+  position: absolute;
+  z-index: 3;
+  right: 44px;
+  bottom: 40px;
+  width: min(420px, 42vw);
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #000000 !important;
+  opacity: clamp(0, calc(1 - var(--p) * 5), 1);
+}
+
+.story-name {
+  position: absolute;
+  z-index: 1;
+  left: 35%;
+  top: 55%;
+  font-size: clamp(32px, 5.8vw, 78px);
+  line-height: 0.9;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #000000 !important;
+  transform: translateY(-50%);
+  opacity: 0;
+  will-change: left, top, opacity;
+}
+
+.story-note {
+  position: absolute;
+  z-index: 3;
+  right: 6vw;
+  bottom: 18%;
+  width: min(340px, 80vw);
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #000000 !important;
+  opacity: clamp(0, calc(min((var(--p) - 0.3) * 8, (0.5 - var(--p)) * 10)), 1);
+}
+
+.story-desk {
+  position: absolute;
+  z-index: 3;
+  left: 4vw;
+  top: 110px;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: clamp(0, calc((var(--p) - 0.76) * 8), 1);
+}
+
+.story-desk h2 {
+  font-size: clamp(30px, 3.4vw, 48px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.story-desk ul {
+  display: grid;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.story-desk-note {
+  position: absolute;
+  z-index: 3;
+  right: 4vw;
+  bottom: 40px;
+  width: min(380px, 40vw);
+  font-weight: 500;
+  line-height: 1.45;
+  opacity: clamp(0, calc((var(--p) - 0.78) * 8), 1);
+}
+
+.story-desk-note span {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+
+.sky-modes {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  padding-bottom: 14px;
+  opacity: clamp(0, calc(1 - var(--p) * 5), 1);
+}
+
+.sky-mode {
+  color: var(--sky-ink);
+  border-radius: 999px;
+  opacity: 0.55;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.sky-mode[aria-pressed="true"] {
+  opacity: 1;
+  outline: 1px solid currentColor;
+}
+
+.sky-mode:hover {
+  background: var(--sky-menu-hover);
+  opacity: 1;
+}
+
+.sky-mode-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  color: var(--sky-ink);
+  opacity: 0.6;
+}
+
+.sky-mode-track::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: calc(var(--mode-index) * 54px + 15px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: left 0.3s ease;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+/* Header contrast while the light sky story is in view */
+.header-over-sky {
+  color: #000000;
+}
+
+.header-over-sky.header-scrolled {
+  background:transparent !important;
+  backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06) !important;
+}
+
+.header-over-sky .header-brand-text,
+.header-over-sky .header-nav-link {
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+.header-over-sky .header-nav-link:hover {
+  color: #0891b2 !important;
+}
+
+.header-over-sky .header-icon-btn {
+  background: rgba(255, 255, 255, 0.75) !important;
+  border-color: rgba(0, 0, 0, 0.15) !important;
+  color: #000000 !important;
+}
+
+/* ── Project Cards Entrance Animation ("bar thi andar ave") ── */
+.project-card-animate {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.3s ease;
+}
+
+/* Left column cards glide in from outside left */
+.project-card-left {
+  transform: translate3d(-70px, 0, 0) scale(0.96);
+}
+
+/* Right column cards glide in from outside right */
+.project-card-right {
+  transform: translate3d(70px, 0, 0) scale(0.96);
+}
+
+/* Mobile: cards glide up from bottom smoothly */
+@media (max-width: 768px) {
+  .project-card-left,
+  .project-card-right {
+    transform: translate3d(0, 45px, 0) scale(0.96);
+  }
+}
+
+/* When visible in viewport, glide into exact grid resting position */
+.project-card-visible {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+}
+
+/* Subtle interactive hover enhancement */
+.project-card-visible:hover {
+  transform: translate3d(0, -6px, 0) scale(1.01) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card-animate {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .story-headline {
+    top: 84px;
+    font-size: 32px;
+  }
+
+  .story-intro {
+    right: 20px;
+    left: 20px;
+    width: auto;
+    bottom: 96px;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .story-note {
+    font-size: 16px;
+    bottom: 12%;
+  }
+
+  .story-name {
+    font-size: clamp(20px, 6vw, 32px);
+  }
+
+  .story-desk {
+    top: 90px;
+    bottom: auto;
+    gap: 16px;
+  }
+
+  .story-desk h2 {
+    font-size: 28px;
+  }
+
+  .story-desk ul {
+    display: none;
+  }
+
+  .story-desk-note {
+    left: 20px;
+    right: 20px;
+    width: auto;
+    bottom: 30px;
+  }
+}
+
+
+/* ─── Cinematic Intro Overlay ─────────────────────────────────────────────── */
+
+.story-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  /* "loading" phase: fully visible */
+  opacity: 1;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* "revealing" phase: fade out the overlay */
+.story-intro-overlay[data-phase="revealing"] {
+  opacity: 0;
+}
+
+.story-intro-overlay-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+/* Sky gradient that mirrors the actual backdrop before it renders */
+.story-intro-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    170deg,
+    #c9d7f0 0%,
+    #b8ccec 20%,
+    #d4c8e2 45%,
+    #e8d9c4 70%,
+    #f0e4d0 100%
+  );
+  animation: introSkyIn 0.6s ease both;
+}
+
+/* Animated name mark */
+.story-intro-brand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  color: #1e293b;
+  overflow: hidden;
+  animation: introBrandIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.story-intro-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px 6px;
+  background: linear-gradient(135deg, #06b6d4, #10b981);
+  color: #000;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  flex-shrink: 0;
+  box-shadow: 0 8px 32px rgba(6, 182, 212, 0.35);
+  animation: introInitialPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+}
+
+.story-intro-name {
+  font-size: clamp(22px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  padding-left: 14px;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  animation: introNameReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+}
+
+/* Bouncing dots loader */
+.story-intro-loader {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  animation: introLoaderIn 0.4s ease 0.4s both;
+}
+
+.story-intro-loader span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1e293b;
+  opacity: 0.35;
+  animation: loaderBounce 1.1s ease-in-out infinite;
+}
+
+.story-intro-loader span:nth-child(1) { animation-delay: 0s; }
+.story-intro-loader span:nth-child(2) { animation-delay: 0.18s; }
+.story-intro-loader span:nth-child(3) { animation-delay: 0.36s; }
+
+/* ─── Staggered entrance animations ──────────────────────────────────────── */
+
+/* For .story-intro (the bottom-right paragraph — no translateX -50%) */
+.story-intro.pointer-events-none {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story.story-revealed .story-intro.pointer-events-none {
+  opacity: clamp(0, calc(1 - var(--p) * 5), 1);
+  transform: translateY(0);
+  transition-delay: 0.28s;
+}
+
+/* Sky modes buttons entrance */
+.sky-modes {
+  opacity: 0;
+  transform: translateX(-50%) translateY(12px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s;
+}
+.story.story-revealed .sky-modes {
+  opacity: clamp(0, calc(1 - var(--p) * 5), 1);
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ─── Intro keyframes ─────────────────────────────────────────────────────── */
+
+@keyframes introSkyIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes introBrandIn {
+  from { opacity: 0; transform: scale(0.9) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes introInitialPop {
+  from { opacity: 0; transform: scale(0.5) rotate(-8deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes introNameReveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0% 0 0); }
+}
+
+@keyframes introLoaderIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes loaderBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.3; }
+  40% { transform: scale(1); opacity: 0.8; }
+}
+
+/* ─── Reduced motion ──────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .story { height: 100svh; }
+  /* Skip all entrance animations — show text immediately */
+  .story-headline {
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .story-intro.pointer-events-none,
+  .story.story-revealed .story-intro.pointer-events-none {
+    opacity: clamp(0, calc(1 - var(--p) * 5), 1) !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .sky-modes,
+  .story.story-revealed .sky-modes {
+    opacity: clamp(0, calc(1 - var(--p) * 5), 1) !important;
+    transform: translateX(-50%) !important;
+    transition: none !important;
+  }
+  .story-intro-brand,
+  .story-intro-initial,
+  .story-intro-loader span { animation: none; }
+  .story-intro-name { clip-path: none; animation: none; }
+  .sky-backdrop { transform: scale(1.08); }
+}

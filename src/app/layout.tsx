@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "../context/ThemeContext";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Shreya Rakholiya — Backend Developer",
@@ -40,7 +33,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`${inter.variable} bg-background text-foreground antialiased selection:bg-cyan-500 selection:text-black transition-colors duration-300`}
+        className="font-sans bg-background text-foreground antialiased selection:bg-cyan-500 selection:text-black transition-colors duration-300"
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>

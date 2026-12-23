@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ExternalLink, CheckCircle2, ArrowUpRight, X, Layers } from "lucide-react";
 import { portfolioData } from "../../data/portfolioData";
 import { SectionHeader } from "../ui/SectionHeader";
@@ -18,6 +18,27 @@ export const Projects: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<
     (typeof portfolioData.projects)[0] | null
   >(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  // Trigger smooth "bar thi andar ave" slide-in animation when scrolled into view
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Close modal on Escape key
   useEffect(() => {
@@ -29,7 +50,11 @@ export const Projects: React.FC = () => {
   }, []);
 
   return (
-    <section id="projects" className="scroll-mt-12 md:scroll-mt-6 py-10 md:py-14 relative">
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="scroll-mt-12 md:scroll-mt-6 py-10 md:py-14 relative overflow-x-clip"
+    >
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         <SectionHeader
           tag="Selected Work"
@@ -38,11 +63,21 @@ export const Projects: React.FC = () => {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {portfolioData.projects.map((project) => (
-            <Card
-              key={project.id}
-              className="!bg-gradient-to-br !from-cyan-400 !to-emerald-400 !text-slate-950 flex flex-col justify-between h-full group p-7 md:p-8 !border-none shadow-[0_10px_35px_-5px_rgba(6,182,212,0.4)] hover:!shadow-[0_15px_45px_-5px_rgba(16,185,129,0.55)] transition-all"
-            >
+          {portfolioData.projects.map((project, idx) => {
+            const isLeft = idx % 2 === 0;
+            return (
+              <div
+                key={project.id}
+                className={`project-card-animate ${
+                  isLeft ? "project-card-left" : "project-card-right"
+                } ${isVisible ? "project-card-visible" : ""}`}
+                style={{
+                  transitionDelay: `${idx * 120}ms`,
+                }}
+              >
+                <Card
+                  className="!bg-gradient-to-br !from-cyan-400 !to-emerald-400 !text-slate-950 flex flex-col justify-between h-full group p-7 md:p-8 !border-none shadow-[0_10px_35px_-5px_rgba(6,182,212,0.4)] hover:!shadow-[0_15px_45px_-5px_rgba(16,185,129,0.55)] transition-all"
+                >
               <div>
                 {/* Header with Title and Short Badge AFTER Title */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -110,8 +145,10 @@ export const Projects: React.FC = () => {
                 )}
               </div>
             </Card>
-          ))}
-        </div>
+          </div>
+        );
+      })}
+    </div>
       </div>
 
       {/* Detailed View Pop-up Modal */}

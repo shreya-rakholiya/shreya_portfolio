@@ -1,6 +1,5 @@
 import React from "react";
 import { portfolioData } from "../../data/portfolioData";
-import { SectionHeader } from "../ui/SectionHeader";
 import { Card } from "../ui/Card";
 
 export const Stack: React.FC = () => {

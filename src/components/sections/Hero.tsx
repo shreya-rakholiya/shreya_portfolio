@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Globe, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { portfolioData } from "../../data/portfolioData";
 import { Button } from "../ui/Button";
 

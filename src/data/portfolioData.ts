@@ -2,10 +2,10 @@ import { PortfolioData } from "../types/portfolio";
 
 export const portfolioData: PortfolioData = {
   name: "Shreya Rakholiya",
-  shortName: "Shreya R",
-  role: "Backend Developer",
+  shortName: "Shreya Rakholiya",
+  role: "Software Developer",
   subheadline:
-    "Backend Developer with 1.5+ years of experience building secure, scalable REST APIs, low-latency real-time servers, async job queues, AI integrations, and automation workflows that ship to production.",
+    " with 1.5+ years of experience building secure, scalable REST APIs, low-latency real-time servers, async job queues, AI integrations, and automation workflows that ship to production.",
   availability: "Open to remote work worldwide",
   email: "rakholiyashreya@gmail.com",
   phone: "+917359098284",
